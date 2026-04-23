@@ -1,0 +1,13 @@
+{
+  "images" : [
+    {
+      "filename" : "packer_laptop_blue_01.png",
+      "idiom" : "universal",
+      "scale" : "1x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
