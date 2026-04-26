@@ -13,10 +13,11 @@ struct PackDetailView: View {
     @State private var showingDeleteConfirmation = false
     @State private var showingResetConfirmation = false
     @State private var newlyCreatedItemID: UUID?
-    @State private var editingItemIDs: Set<UUID> = []
+    @State private var focusedItemID: UUID?
     @FocusState private var isEditingTitle: Bool
     @State private var draftTitle: String = ""
     @State private var keyboardHeight: CGFloat = 0
+    @State private var keyboardAnimationDuration: Double = 0.25
 
     private var packItems: [Item] {
         pack.items.filter { !$0.inWishlist }.sorted { $0.sortOrder < $1.sortOrder }
@@ -24,48 +25,68 @@ struct PackDetailView: View {
 
     private var totalCount: Int { packItems.count }
     private var packedCount: Int { packItems.lazy.filter(\.isChecked).count }
-    private var allPacked: Bool { totalCount > 0 && packedCount == totalCount }
+
+    private var shouldShowYak: Bool {
+        let committed = packItems.filter {
+            !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        guard !committed.isEmpty else { return false }
+        return committed.allSatisfy(\.isChecked)
+    }
 
     private var isAnyFieldFocused: Bool {
-        isEditingTitle || !editingItemIDs.isEmpty
+        isEditingTitle || focusedItemID != nil
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            topBar
-            header
-            content
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.packerBackground.ignoresSafeArea())
-        .overlay(alignment: .bottomTrailing) {
-            PackerFAB(action: addItem, accessibilityLabel: "New item")
-                .padding(Constants.Layout.standardPadding)
-        }
-        .ignoresSafeArea(.keyboard, edges: .bottom)
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
-            guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
-            keyboardHeight = max(0, UIScreen.main.bounds.maxY - frame.minY)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-            keyboardHeight = 0
-        }
-        .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $showingEditPack) {
-            EditPackView(pack: pack)
-        }
-        .alert("Delete this pack?", isPresented: $showingDeleteConfirmation) {
-            Button("Delete pack", role: .destructive, action: deletePack)
-            Button("Keep it", role: .cancel) {}
-        } message: {
-            Text("Items go with it. Cannot be undone.")
-        }
-        .alert("Reset this pack?", isPresented: $showingResetConfirmation) {
-            Button("Reset", action: resetPack)
-            Button("Keep packed", role: .cancel) {}
-        } message: {
-            Text("Everything goes back to unpacked. Ready for the next trip.")
-        }
+        content
+            .safeAreaInset(edge: .top, spacing: 0) {
+                VStack(spacing: 0) {
+                    topBar
+                    header
+                }
+                .background(Color.packerBackground)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.packerBackground.ignoresSafeArea())
+            .overlay(alignment: .bottomTrailing) {
+                PackerFAB(action: addItem, accessibilityLabel: "New item")
+                    .padding(Constants.Layout.standardPadding)
+            }
+            .ignoresSafeArea(.keyboard, edges: .bottom)
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
+                guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+                let duration = note.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0.25
+                keyboardAnimationDuration = duration > 0 ? duration : 0.25
+                let newHeight = max(0, UIScreen.main.bounds.maxY - frame.minY)
+                withAnimation(reduceMotion ? nil : .smooth(duration: keyboardAnimationDuration)) {
+                    keyboardHeight = newHeight
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                withAnimation(reduceMotion ? nil : .smooth(duration: keyboardAnimationDuration)) {
+                    keyboardHeight = 0
+                }
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .task {
+                LinkMetadataService.prefetchWishlistMetadata(for: pack)
+            }
+            .sheet(isPresented: $showingEditPack) {
+                EditPackView(pack: pack)
+            }
+            .alert("Delete this pack?", isPresented: $showingDeleteConfirmation) {
+                Button("Delete pack", role: .destructive, action: deletePack)
+                Button("Keep it", role: .cancel) {}
+            } message: {
+                Text("Items go with it. Cannot be undone.")
+            }
+            .alert("Reset this pack?", isPresented: $showingResetConfirmation) {
+                Button("Reset", action: resetPack)
+                Button("Keep packed", role: .cancel) {}
+            } message: {
+                Text("Everything goes back to unpacked. Ready for the next trip.")
+            }
     }
 
     // MARK: - Subviews
@@ -160,9 +181,11 @@ struct PackDetailView: View {
                 handleTitleTap()
             }
 
-            Text("\(packedCount) / \(totalCount) packed")
-                .font(.packerBody)
-                .foregroundStyle(Color.packerText.opacity(0.7))
+            if totalCount > 0 {
+                Text("\(packedCount) / \(totalCount) packed")
+                    .font(.packerBody)
+                    .foregroundStyle(Color.packerText.opacity(0.7))
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Constants.Layout.standardPadding)
@@ -172,20 +195,15 @@ struct PackDetailView: View {
             if !focused { commitTitle() }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(pack.name), \(packedCount) of \(totalCount) packed")
+        .accessibilityLabel(totalCount > 0
+            ? "\(pack.name), \(packedCount) of \(totalCount) packed"
+            : pack.name)
         .accessibilityAddTraits(.isHeader)
     }
 
     private func handleTitleTap() {
         guard !isEditingTitle else { return }
-        if !editingItemIDs.isEmpty {
-            dismissKeyboard()
-        } else {
-            beginEditingTitle()
-        }
-    }
-
-    private func beginEditingTitle() {
+        focusedItemID = nil
         draftTitle = pack.name
         isEditingTitle = true
     }
@@ -214,77 +232,72 @@ struct PackDetailView: View {
 
     private var itemList: some View {
         ScrollViewReader { proxy in
-        List {
-            Section {
-                ForEach(packItems) { item in
-                    ItemRow(
-                        item: item,
-                        onToggle: { toggle(item) },
-                        isOtherEditingActive: isOtherEditing(excluding: item.id),
-                        dismissKeyboard: dismissKeyboard,
-                        autoFocusOnAppear: item.id == newlyCreatedItemID,
-                        onEmptyDismiss: { handleEmpty(item) },
-                        onEditingChange: { editing in
-                            if editing {
-                                editingItemIDs.insert(item.id)
-                                scrollFocusedRowIntoView(proxy: proxy, id: item.id)
-                            } else {
-                                editingItemIDs.remove(item.id)
-                            }
-                        },
-                        onSubmitNext: { insertItem(below: item) }
-                    )
-                    .id(item.id)
-                    .listRowBackground(Color.packerBackground)
-                    .listRowSeparator(.hidden)
-                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                        Button(role: .destructive) {
-                            delete(item)
-                        } label: {
-                            Label("Delete", systemImage: "trash")
-                                .foregroundStyle(.white)
-                        }
-                        .tint(.red)
-                        Button {
-                            moveToWishlist(item)
-                        } label: {
-                            Label("Wishlist", systemImage: "star")
-                                .foregroundStyle(.white)
-                        }
-                        .tint(Color.packerSecondary)
-                    }
-                }
-                .onMove(perform: movePackItems)
-            }
-
-            if allPacked {
+            List {
                 Section {
-                    AllPackedFooter()
+                    if shouldShowYak {
+                        AllPackedFooter()
+                            .id("all-packed-yak")
+                            .listRowBackground(Color.packerBackground)
+                            .listRowSeparator(.hidden)
+                            .listRowInsets(EdgeInsets())
+                    }
+                    ForEach(packItems) { item in
+                        ItemRow(
+                            item: item,
+                            onToggle: { toggle(item) },
+                            focusedItemID: $focusedItemID,
+                            autoFocusOnAppear: item.id == newlyCreatedItemID,
+                            onEmptyDismiss: { handleEmpty(item) },
+                            onSubmitNext: { insertItem(below: item) },
+                            onBackspaceOnEmpty: { handleBackspace(on: item) }
+                        )
+                        .id(item.id)
+                        .listRowBackground(Color.packerBackground)
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button(role: .destructive) {
+                                delete(item)
+                            } label: {
+                                Image(systemName: "trash")
+                                    .foregroundStyle(.white)
+                            }
+                            .tint(.red)
+                            .accessibilityLabel("Delete")
+                            Button {
+                                moveToWishlist(item)
+                            } label: {
+                                Label("Wishlist", systemImage: "star")
+                                    .foregroundStyle(.white)
+                            }
+                            .tint(Color.packerSecondary)
+                        }
+                    }
+                    .onMove(perform: movePackItems)
+                }
+
+                Section {
+                    Color.clear
+                        .frame(height: 80)
                         .listRowBackground(Color.packerBackground)
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets())
                 }
             }
-            Section {
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .background(Color.packerBackground)
+            .animation(reduceMotion ? nil : .smooth(duration: 0.32), value: shouldShowYak)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
                 Color.clear
-                    .frame(height: max(80, keyboardHeight + 16))
-                    .listRowBackground(Color.packerBackground)
-                    .listRowSeparator(.hidden)
-                    .listRowInsets(EdgeInsets())
+                    .frame(height: keyboardHeight > 0 ? keyboardHeight + 24 : 0)
+                    .allowsHitTesting(false)
             }
-        }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .background(Color.packerBackground)
-        .scrollDismissesKeyboard(.immediately)
-        }
-    }
-
-    private func scrollFocusedRowIntoView(proxy: ScrollViewProxy, id: UUID) {
-        // Wait for the keyboard inset to settle before scrolling.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
-                proxy.scrollTo(id, anchor: .top)
+            .onChange(of: focusedItemID) { _, newID in
+                guard let newID, newID != newlyCreatedItemID else { return }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+                    proxy.scrollTo(newID, anchor: .center)
+                }
             }
         }
     }
@@ -294,13 +307,13 @@ struct PackDetailView: View {
     private func addItem() {
         HapticManager.selection()
         let nextSort = (packItems.map(\.sortOrder).min() ?? 0) - 1
-        let item = Item(
-            name: "",
-            isChecked: false,
-            sortOrder: nextSort,
-            pack: pack
-        )
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.32)) {
+            let item = Item(
+                name: "",
+                isChecked: false,
+                sortOrder: nextSort,
+                pack: pack
+            )
             modelContext.insert(item)
             pack.updatedAt = .now
             newlyCreatedItemID = item.id
@@ -309,18 +322,17 @@ struct PackDetailView: View {
 
     private func insertItem(below current: Item) {
         HapticManager.selection()
-        // Shift items below the current row down one slot to make room.
-        for sibling in packItems where sibling.sortOrder > current.sortOrder {
-            sibling.sortOrder += 1
-        }
-        let newSort = current.sortOrder + 1
-        let item = Item(
-            name: "",
-            isChecked: false,
-            sortOrder: newSort,
-            pack: pack
-        )
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+        let targetSort = current.sortOrder + 1
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.32)) {
+            for sibling in packItems where sibling.sortOrder >= targetSort {
+                sibling.sortOrder += 1
+            }
+            let item = Item(
+                name: "",
+                isChecked: false,
+                sortOrder: targetSort,
+                pack: pack
+            )
             modelContext.insert(item)
             pack.updatedAt = .now
             newlyCreatedItemID = item.id
@@ -329,7 +341,7 @@ struct PackDetailView: View {
 
     private func handleEmpty(_ item: Item) {
         if newlyCreatedItemID == item.id { newlyCreatedItemID = nil }
-        editingItemIDs.remove(item.id)
+        if focusedItemID == item.id { focusedItemID = nil }
         if item.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
                 modelContext.delete(item)
@@ -338,13 +350,27 @@ struct PackDetailView: View {
         }
     }
 
-    private func isOtherEditing(excluding id: UUID) -> Bool {
-        if isEditingTitle { return true }
-        let liveIDs = Set(packItems.map(\.id))
-        return editingItemIDs.contains(where: { $0 != id && liveIDs.contains($0) })
+    private func handleBackspace(on item: Item) {
+        let items = packItems
+        guard let idx = items.firstIndex(where: { $0.id == item.id }) else { return }
+        guard idx > 0 else {
+            handleEmpty(item)
+            return
+        }
+        let previous = items[idx - 1]
+        if newlyCreatedItemID == item.id { newlyCreatedItemID = nil }
+        // Sync handoff so the keyboard keeps a live responder during the swap.
+        focusedItemID = previous.id
+        BackspaceTextField.requestFocus(id: previous.id)
+        DispatchQueue.main.async {
+            modelContext.delete(item)
+            pack.updatedAt = .now
+        }
     }
 
     private func dismissKeyboard() {
+        focusedItemID = nil
+        isEditingTitle = false
         UIApplication.shared.sendAction(
             #selector(UIResponder.resignFirstResponder),
             to: nil, from: nil, for: nil
@@ -374,7 +400,7 @@ struct PackDetailView: View {
     }
 
     private func delete(_ item: Item) {
-        editingItemIDs.remove(item.id)
+        if focusedItemID == item.id { focusedItemID = nil }
         if newlyCreatedItemID == item.id { newlyCreatedItemID = nil }
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
             modelContext.delete(item)
@@ -384,7 +410,7 @@ struct PackDetailView: View {
 
     private func moveToWishlist(_ item: Item) {
         HapticManager.selection()
-        editingItemIDs.remove(item.id)
+        if focusedItemID == item.id { focusedItemID = nil }
         if newlyCreatedItemID == item.id { newlyCreatedItemID = nil }
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
             let wishlistItems = pack.items.filter { $0.inWishlist }

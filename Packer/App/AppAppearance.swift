@@ -13,6 +13,10 @@ enum AppAppearance {
         UIColor(red: 0x14 / 255.0, green: 0x12 / 255.0, blue: 0x17 / 255.0, alpha: 1.0)
     }
 
+    static var packerSand: UIColor {
+        UIColor(red: 0xDC / 255.0, green: 0xDC / 255.0, blue: 0xD3 / 255.0, alpha: 1.0)
+    }
+
     static func configure() {
         configureNavigationBar()
         configureToolbar()
