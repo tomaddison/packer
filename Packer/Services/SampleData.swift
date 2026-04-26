@@ -49,9 +49,9 @@ enum SampleData {
                     ("Earplugs", false, false, nil),
                     ("Hi-vis vest", false, false, nil),
                     ("Snacks for the show", false, false, nil),
-                    ("Pelicase for the laptop", false, true, "https://www.peli.com"),
-                    ("Spare DI box", false, true, nil),
-                    ("Heat shrink kit", false, true, nil)
+                    ("Pelicase for the laptop", false, true, "https://www.peli.com/eu/en/product/cases/laptop-case/protector/1490/"),
+                    ("Spare DI box", false, true, "https://www.thomannmusic.com/radial_engineering_jdi.htm"),
+                    ("Heat shrink kit", false, true, "https://uk.rs-online.com/web/p/heat-shrink-tubing/0397679")
                 ]
             ),
             (
@@ -72,9 +72,14 @@ enum SampleData {
                     ("Step ladder", false, false, nil),
                     ("Water and snacks", false, false, nil),
                     ("Business cards", false, false, nil),
-                    ("85mm f1.4", false, true, "https://www.wexphotovideo.com"),
-                    ("Backup SSD", false, true, nil),
-                    ("Second tripod", false, true, nil)
+                    ("85mm f1.4", false, true, "https://www.wexphotovideo.com/sigma-85mm-f1-4-dg-dn-lens-sony-e-fit-1747770/"),
+                    ("Backup SSD", false, true, "https://www.sandisk.com/products/ssd/external-ssd/portable-ssd-sandisk-extreme-pro-usb-3-2"),
+                    ("Second tripod", false, true, "https://www.manfrotto.com/global-en/befree-advanced-aluminum-travel-tripod-twist-ball-head-mkbfrta4bk-bhus/"),
+                    ("Profoto B10X off camera flash", false, true, "https://profoto.com/int/b10x"),
+                    ("Peak Design Slide strap", false, true, "https://www.peakdesign.com/products/slide"),
+                    ("Holdfast MoneyMaker harness", false, true, "https://holdfastgear.com/products/bridle-leather-money-maker-luxury-leather-multi-camera-strap"),
+                    ("Godox AD200 Pro", false, true, "https://www.godox.com/product-d/AD200Pro.html"),
+                    ("DJI Mavic 3 Pro", false, true, "https://store.dji.com/product/dji-mavic-3-pro")
                 ]
             ),
             (
@@ -90,8 +95,8 @@ enum SampleData {
                     ("Helmet", false, false, nil),
                     ("Guidebook", false, false, nil),
                     ("First aid kit", false, false, nil),
-                    ("Second chalk bag", false, true, nil),
-                    ("New approach shoes", false, true, "https://www.cotswoldoutdoor.com")
+                    ("Second chalk bag", false, true, "https://www.cotswoldoutdoor.com/p/black-diamond-mojo-chalk-bag-H43D390021.html"),
+                    ("New approach shoes", false, true, "https://www.cotswoldoutdoor.com/p/la-sportiva-mens-tx4-shoes-B22AAB0041.html")
                 ]
             ),
             (
@@ -114,8 +119,8 @@ enum SampleData {
                     ("Hotel printouts", false, false, nil),
                     ("IC card top up", false, false, nil),
                     ("Foldable tote for shopping", false, false, nil),
-                    ("Pocket phrasebook", false, true, "https://www.lonelyplanet.com"),
-                    ("Universal sink stopper", false, true, nil)
+                    ("Pocket phrasebook", false, true, "https://shop.lonelyplanet.com/products/japanese-phrasebook-dictionary"),
+                    ("Universal sink stopper", false, true, "https://www.lakeland.co.uk/24662/kitchen-sink-stopper-replacement-plug-for-sinks")
                 ]
             ),
             (
@@ -127,7 +132,7 @@ enum SampleData {
                     ("Reading book", false, false, nil),
                     ("PE kit (Tuesday)", false, false, nil),
                     ("Permission slip", false, false, nil),
-                    ("New name labels", false, true, nil)
+                    ("New name labels", false, true, "https://www.mynametags.com/colour-iron-on-name-labels")
                 ]
             ),
             (
@@ -147,36 +152,9 @@ enum SampleData {
                     ("Apres jacket", false, false, nil),
                     ("Boot bag", false, false, nil),
                     ("Painkillers", false, false, nil),
-                    ("Heated insoles", false, true, "https://www.snowandrock.com"),
-                    ("Avalanche transceiver", false, true, nil),
-                    ("Better goggles", false, true, nil)
-                ]
-            ),
-            (
-                "Day Hike",
-                "packer_packsack_orange_01",
-                [
-                    ("Water 2L", true, false, nil),
-                    ("Sandwiches", true, false, nil),
-                    ("Map and compass", true, false, nil),
-                    ("Waterproof", true, false, nil),
-                    ("Headtorch", true, false, nil),
-                    ("Phone battery pack", true, false, nil),
-                    ("Flapjack", true, false, nil),
-                    ("Proper Silva compass", false, true, "https://www.silva.se")
-                ]
-            ),
-            (
-                "Cycle Commute",
-                "packer_waterproof_blue_01",
-                [
-                    ("Lock", true, false, nil),
-                    ("Lights, front and rear", true, false, nil),
-                    ("Helmet", true, false, nil),
-                    ("Spare tube", false, false, nil),
-                    ("Multitool", false, false, nil),
-                    ("Wet wipes", false, false, nil),
-                    ("Better waterproof socks", false, true, "https://www.sealskinz.com")
+                    ("Heated insoles", false, true, "https://www.snowandrock.com/brands/thermic.html"),
+                    ("Avalanche transceiver", false, true, "https://backcountryaccess.com/en-us/c/rescue-gear/avalanche-beacons/"),
+                    ("Better goggles", false, true, "https://www.smithoptics.com/en-us/products/4d-mag")
                 ]
             )
         ]
