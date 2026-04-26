@@ -10,7 +10,7 @@ The MVP build, load, reset loop is shipped. These are the last items before the 
 
 - Fill in the App Store Connect privacy nutrition label (no data collected, no tracking)
 - Manual QA pass on a real device with 3+ Packs and 30+ items: build, load, reset, drag-reorder, delete, edit
-- Founder dogfooding: Tom uses Packer for one real personal trip end to end and notes friction
+- Uses Packer for one real personal trip end to end and notes friction
 - Archive and upload the first TestFlight build, add internal testers, confirm installable
 
 ---
