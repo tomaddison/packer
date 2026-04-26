@@ -17,6 +17,28 @@ enum LinkMetadataService {
         category: "LinkMetadata"
     )
 
+    @MainActor
+    static func prefetchWishlistMetadata(for pack: Pack) {
+        let targets = pack.items.filter {
+            $0.inWishlist && $0.linkTitle == nil && $0.linkImageData == nil
+        }
+        for item in targets {
+            guard let raw = item.url,
+                  let url = Item.normalizedURL(from: raw.trimmingCharacters(in: .whitespacesAndNewlines))
+            else { continue }
+            let itemID = item.id
+            Task { @MainActor in
+                let (title, imageData) = await fetch(url: url)
+                guard title != nil || imageData != nil else { return }
+                if let match = pack.items.first(where: { $0.id == itemID }) {
+                    if let title { match.linkTitle = title }
+                    if let imageData { match.linkImageData = imageData }
+                    pack.updatedAt = .now
+                }
+            }
+        }
+    }
+
     static func fetch(url: URL) async -> (title: String?, imageData: Data?) {
         let lp = await fetchViaLP(url: url)
         if lp.title != nil, lp.imageData != nil {

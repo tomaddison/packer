@@ -41,7 +41,7 @@ struct WishlistView: View {
             Text("It goes off the wishlist for good.")
         }
         .task {
-            backfillMissingMetadata()
+            LinkMetadataService.prefetchWishlistMetadata(for: pack)
         }
     }
 
@@ -101,6 +101,7 @@ struct WishlistView: View {
                 }
                 .listRowBackground(Color.packerBackground)
                 .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     Button {
                         pendingDeletion = item
@@ -176,23 +177,6 @@ struct WishlistView: View {
         }
     }
 
-    private func backfillMissingMetadata() {
-        for item in wishlistItems where item.linkTitle == nil && item.linkImageData == nil {
-            guard let raw = item.url,
-                  let url = Item.normalizedURL(from: raw.trimmingCharacters(in: .whitespacesAndNewlines))
-            else { continue }
-            let itemID = item.id
-            Task { @MainActor in
-                let (title, imageData) = await LinkMetadataService.fetch(url: url)
-                guard title != nil || imageData != nil else { return }
-                if let match = pack.items.first(where: { $0.id == itemID }) {
-                    if let title { match.linkTitle = title }
-                    if let imageData { match.linkImageData = imageData }
-                    pack.updatedAt = .now
-                }
-            }
-        }
-    }
 }
 
 // .sheet(item:) wrapper so we can pass the mode alongside the item.
