@@ -1,21 +1,23 @@
-# 🐂 Packer
+# Packer
 
-## The packing list app built for the long haul.
+### The packing list app built for the long haul.
 
-Packer is an iOS app for gear-carrying people who never want to forget what they need. Touring sound techs loading out for a festival, photographers heading to a shoot, families packing for a holiday. Each activity gets a reusable, organised packing list (a **Pack**) that you tick off as you load out and reset when you get home.
+Packer is an iOS app for people who pack the same stuff over and over. Sound techs loading out for a festival, photographers heading to a shoot, families going on holiday. You make a list once (a **Pack**), tick things off as you load up, and reset it when you get home, ready for the next trip.
 
-The app's identity is built around the yak: the original pack animal, a creature that has carried human gear across the world's highest terrain for ten thousand years without complaint. Disciplined, prepared, reliable, quietly capable.
+Our mascot is the humble yak. For thousands of years, yaks have carried human gear across the Himalayas. Loaded up at dawn, unloaded at camp, loaded again the next morning. Some routines never change. Packer makes sure nothing gets left behind.
+
+<img width="1400" height="735" alt="hero" src="https://github.com/user-attachments/assets/dfdd2b62-898b-422b-824e-033cf77eb329" />
 
 ---
 
 ## Features
 
-- **Packs** - named, reusable packing lists for every activity or trip type, reorderable on a single home screen
-- **Items** - typed in fast; the input field stays focused and the return key chains a fresh row below
-- **Loading state** - tap to check off as you pack; checked items separate visually so what is left is obvious
-- **Wishlists** - per-pack wishlist with link previews, ready to promote into the Pack itself
-- **Reset** - one tap plus a confirmation when you return; the Pack is ready for the next trip
-- **Local-first** - no account, no network, no analytics; data lives on device
+- **Packs** - Create reusable packing lists, one per activity or trip. Choose a custom bag illustration for your pack.
+- **Items** - Add items to a Pack. Tapping return immediately starts a new entry.
+- **Loading** - Check items off as they are packed.
+- **Wishlists** - Create lists of items you'd like to have in your pack someday. Share wishlist links with anybody.
+- **Reset** - Clear all checked states on a Pack to prepare it for the next trip.
+- **Local-first** - No account, no network requests, no analytics. All data is stored on device.
 
 ---
 
