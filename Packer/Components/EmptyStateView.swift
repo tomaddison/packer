@@ -32,20 +32,11 @@ struct EmptyStateView: View {
     }
 }
 
-#Preview("With CTA") {
+#Preview() {
     ZStack {
         Color.packerBackground.ignoresSafeArea()
         EmptyStateView(
-            headline: "Ready to get packing?",
-            ctaTitle: "Build a pack",
-            ctaAction: {}
+            headline: "Let's get packing.",
         )
-    }
-}
-
-#Preview("Without CTA") {
-    ZStack {
-        Color.packerBackground.ignoresSafeArea()
-        EmptyStateView(headline: "Let's get packing.")
     }
 }

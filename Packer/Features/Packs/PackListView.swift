@@ -81,9 +81,7 @@ struct PackListView: View {
 
     private var emptyState: some View {
         EmptyStateView(
-            headline: "Ready to get packing?",
-            ctaTitle: "Build a pack",
-            ctaAction: startNewPack
+            headline: "Let's get packing.",
         )
     }
 
