@@ -3,6 +3,7 @@ import SwiftData
 
 struct NewPackSetupView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
     @Query(sort: \Pack.sortOrder) private var allPacks: [Pack]
 
     @State private var phase: Phase = .setup
@@ -42,6 +43,7 @@ struct NewPackSetupView: View {
 
     private var setupPhase: some View {
         VStack(spacing: 24) {
+            topBar
             BagImageCarousel(selection: $selectedImage)
             titleField
                 .padding(.horizontal, Constants.Layout.standardPadding)
@@ -55,8 +57,23 @@ struct NewPackSetupView: View {
                 .padding(.horizontal, Constants.Layout.standardPadding)
                 .padding(.bottom, 12)
         }
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarBackButtonHidden(true)
+    }
+
+    private var topBar: some View {
+        HStack(spacing: 8) {
+            Button {
+                dismiss()
+            } label: {
+                ToolbarSquircle(systemImage: "chevron.left")
+            }
+            .buttonStyle(.packerPress)
+            .accessibilityLabel("Back")
+
+            Spacer()
+        }
+        .padding(.horizontal, Constants.Layout.standardPadding)
     }
 
     private var titleField: some View {
